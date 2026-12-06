@@ -23,6 +23,13 @@ KEEP = [
     "qr-code-generator", "age-calculator", "percentage-calculator",
 ]
 
+# 7 Dec 2026 (owner): bring back as their own indexable pages. Before the 9 Nov drop these variant
+# pages brought almost all of the site's Google impressions (compress pdf to 1mb, 3000x3000, jpeg to jpg ...).
+RESTORE = [
+    "compress-pdf-to-1mb", "compress-pdf-to-5mb", "resize-image-to-3000x3000", "jpeg-to-jpg",
+    "compress-image-to-5mb",
+]
+
 PRESET_LABEL = {
     "compress-image": "Exact sizes (one click)", "compress-pdf": "Exact sizes (one click)",
     "passport-photo-maker": "Countries (one click)", "jpg-to-pdf": "PDF size limits (one click)",
@@ -33,15 +40,15 @@ PRESET_LABEL = {
 def prepare(T):
     """Before retire.apply: fold every variant of a kept tool into it."""
     for t in T:
-        if t.get("parent") in KEEP and t["slug"] not in retire.RETIRED:
+        if t.get("parent") in KEEP and t["slug"] not in retire.RETIRED and t["slug"] not in RESTORE:
             retire.RETIRED.append(t["slug"])
 
 
 def apply(T):
     """After all content modules: mark everything outside KEEP as hidden."""
     have = {t["slug"] for t in T}
-    missing = set(KEEP) - have
+    missing = (set(KEEP) | set(RESTORE)) - have
     if missing:
         raise SystemExit(f"focus.py: unknown tools {sorted(missing)}")
     for t in T:
-        t["hidden"] = t["slug"] not in KEEP
+        t["hidden"] = t["slug"] not in KEEP and t["slug"] not in RESTORE
